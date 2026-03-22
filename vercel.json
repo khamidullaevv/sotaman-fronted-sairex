@@ -1,0 +1,34 @@
+{
+  "buildCommand": "npm run build",
+  "devCommand": "npm run dev",
+  "installCommand": "npm ci",
+  "framework": "nextjs",
+  "nodeVersion": "20.x",
+  "env": [
+    {
+      "key": "DATABASE_URL",
+      "description": "PostgreSQL database connection string",
+      "value": ""
+    },
+    {
+      "key": "JWT_SECRET",
+      "description": "JWT signing secret",
+      "value": ""
+    },
+    {
+      "key": "NEXT_PUBLIC_MAPBOX_TOKEN",
+      "description": "Mapbox API token (public)",
+      "value": ""
+    },
+    {
+      "key": "NEXT_PUBLIC_API_URL",
+      "description": "Public API URL",
+      "value": ""
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "description": "OpenAI API key",
+      "value": ""
+    }
+  ]
+}

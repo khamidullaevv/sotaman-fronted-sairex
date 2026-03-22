@@ -1,0 +1,238 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  name          String
+  password      String
+  role          UserRole   @default(USER)
+  avatar        String?
+  bio           String?
+  phone         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  deletedAt     DateTime?
+
+  // Relations
+  listings      Listing[]
+  favorites     Favorite[]
+  viewingRequests ViewingRequest[]
+  reviews       Review[]
+  messages      Message[]
+  agent         Agent?
+
+  @@index([email])
+  @@index([role])
+}
+
+enum UserRole {
+  USER
+  SELLER
+  AGENT
+  ADMIN
+}
+
+model Agent {
+  id            String     @id @default(cuid())
+  userId        String     @unique
+  companyName   String?
+  license       String?
+  specialization String?
+  rating        Float      @default(0)
+  totalDeals    Int        @default(0)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listings      Listing[]
+
+  @@index([userId])
+}
+
+model Property {
+  id            String     @id @default(cuid())
+  title         String
+  description   String
+  price         Float
+  type          PropertyType
+  status        PropertyStatus @default(AVAILABLE)
+  bedrooms      Int
+  bathrooms     Int
+  area          Float        // in square meters
+  yearBuilt     Int?
+  condition     PropertyCondition @default(GOOD)
+  address       String
+  city          String
+  region        String
+  zipCode       String?
+  latitude      Float
+  longitude     Float
+  imageUrl      String?      // Main/thumbnail image
+  videoUrl      String?
+  tourUrl       String?      // Virtual tour URL
+  amenities     String[]     @default([])
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  deletedAt     DateTime?
+
+  // Relations
+  listings      Listing[]
+  images        Image[]
+  favorites     Favorite[]
+  reviews       Review[]
+  viewingRequests ViewingRequest[]
+
+  @@index([type])
+  @@index([city])
+  @@index([status])
+  @@index([latitude, longitude])
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  VILLA
+  LAND
+  COMMERCIAL
+  OFFICE
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  SOLD
+  RENTED
+  UNDER_RENOVATION
+  OFF_MARKET
+}
+
+enum PropertyCondition {
+  POOR
+  FAIR
+  GOOD
+  EXCELLENT
+  BRAND_NEW
+}
+
+model Listing {
+  id            String     @id @default(cuid())
+  propertyId    String
+  userId        String
+  agentId       String?
+  listingType   ListingType
+  listingPrice  Float
+  description   String?
+  isPremium     Boolean    @default(false)
+  views         Int        @default(0)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  expiredAt     DateTime?
+
+  property      Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agent         Agent?     @relation(fields: [agentId], references: [id], onDelete: SetNull)
+
+  @@index([propertyId])
+  @@index([userId])
+  @@index([agentId])
+  @@index([listingType])
+}
+
+enum ListingType {
+  SALE
+  RENT
+  INVESTMENT
+}
+
+model Image {
+  id            String     @id @default(cuid())
+  propertyId    String
+  url           String
+  alt           String?
+  order         Int        @default(0)
+  createdAt     DateTime   @default(now())
+
+  property      Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+}
+
+model Review {
+  id            String     @id @default(cuid())
+  propertyId    String
+  userId        String
+  rating        Int        // 1-5
+  comment       String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  property      Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, userId])
+  @@index([propertyId])
+  @@index([userId])
+}
+
+model Favorite {
+  id            String     @id @default(cuid())
+  userId        String
+  propertyId    String
+  createdAt     DateTime   @default(now())
+
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property      Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId])
+  @@index([userId])
+  @@index([propertyId])
+}
+
+model ViewingRequest {
+  id            String     @id @default(cuid())
+  propertyId    String
+  userId        String
+  status        ViewingStatus @default(PENDING)
+  requestedDate DateTime
+  notes         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  property      Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@index([userId])
+  @@index([status])
+}
+
+enum ViewingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model Message {
+  id            String     @id @default(cuid())
+  senderId      String
+  receiverId    String
+  content       String
+  isRead        Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+
+  sender        User       @relation("sent", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver      User       @relation("received", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([senderId])
+  @@index([receiverId])
+}
