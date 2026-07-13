@@ -1,4 +1,4 @@
-# Sotaman - Real Estate Platform
+# Zomera
 
 A production-ready fullstack real estate marketplace built with **Next.js 14**, **TypeScript**, **PostgreSQL**, **Prisma**, and **Mapbox**.
 
